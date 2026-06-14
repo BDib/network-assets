@@ -1,9 +1,10 @@
-import sys, argparse, sqlite3, csv
+import sys, platform, argparse, sqlite3, csv
 from scanner import run_active_scan
 from database import init_db, DB_NAME
 from report import export_csv, generate_html_report, xml_to_html
 from updater import update_oui_file
 from discovery import discover_mdns
+from requirements import check_dependencies
 
 def export_csv():
     conn = sqlite3.connect(DB_NAME)
@@ -33,6 +34,12 @@ def generate_report():
 
 
 def main():
+    version = platform.version().split('.')
+    if platform.system() != "Windows" or int(version[2]) < 22000:
+        print("[!] This tool is designed for Windows 11.")
+        print("[!] Detected OS: " + platform.system() + " " + platform.release())
+        sys.exit(1)
+    check_dependencies()
     update_oui_file()
     init_db()
     parser = argparse.ArgumentParser(
